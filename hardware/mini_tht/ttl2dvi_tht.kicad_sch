@@ -6808,16 +6808,6 @@
 		)
 		(uuid "03cae095-493d-48b7-bb0b-ac624b28afb7")
 	)
-	(label "IN_HSYNC"
-		(at 46.99 105.41 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "05bd70e3-fcb6-489b-87fd-1fb0c43b141a")
-	)
 	(label "GP20"
 		(at 345.44 83.82 0)
 		(effects
@@ -7048,16 +7038,6 @@
 		)
 		(uuid "4d0a3718-0269-4236-81fe-0ad6324d83fc")
 	)
-	(label "IN_SRED"
-		(at 46.99 113.03 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "4ef52ad6-1f3a-4d4f-af15-d2ac29123d7d")
-	)
 	(label "TX"
 		(at 265.43 107.95 0)
 		(effects
@@ -7098,16 +7078,6 @@
 		)
 		(uuid "594d9c39-e87c-4a1d-a914-6119b95601fe")
 	)
-	(label "IN_GREEN"
-		(at 46.99 102.87 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "598ed0e3-b927-4312-8f5c-d283f0d4b9ec")
-	)
 	(label "IN_VIDEO"
 		(at 128.27 78.74 180)
 		(effects
@@ -7137,26 +7107,6 @@
 			(justify right bottom)
 		)
 		(uuid "6c15b33c-1c3b-443b-acf7-d89e6eb693d4")
-	)
-	(label "GND"
-		(at 39.37 123.19 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "6c78a715-f8da-45b6-9b2d-a873cc6c8422")
-	)
-	(label "IN_VSYNC"
-		(at 46.99 100.33 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "6cee9cd3-243e-4ded-a3ab-6db43c8a3a81")
 	)
 	(label "VIN_EXT"
 		(at 313.69 21.59 0)
@@ -7247,16 +7197,6 @@
 			(justify left bottom)
 		)
 		(uuid "8fe156e7-e7b1-4a88-b8dd-d5ade9b808ae")
-	)
-	(label "IN_INTEN"
-		(at 46.99 115.57 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "95ad1a02-944c-4b93-8bb9-03101750f40a")
 	)
 	(label "IN_INTEN"
 		(at 128.27 81.28 180)
@@ -7378,16 +7318,6 @@
 		)
 		(uuid "bb974720-8f4f-4e1f-bcb0-0a45ec53e10e")
 	)
-	(label "IN_RED"
-		(at 46.99 107.95 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "c0bc2b07-dc5c-479c-9cef-83c87f82a5f9")
-	)
 	(label "BUF_RED"
 		(at 153.67 83.82 0)
 		(effects
@@ -7448,16 +7378,6 @@
 		)
 		(uuid "d9692174-4673-4c82-b73e-4e2a01d41d94")
 	)
-	(label "IN_VIDEO"
-		(at 46.99 110.49 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "da34668c-8c86-4014-a28e-051fad65b9aa")
-	)
 	(label "BUF_INTEN"
 		(at 153.67 81.28 0)
 		(effects
@@ -7497,16 +7417,6 @@
 			(justify right bottom)
 		)
 		(uuid "e41017c0-caeb-419d-a1be-698853ce2d3f")
-	)
-	(label "IN_BLUE"
-		(at 46.99 97.79 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "e61c84c5-9094-400d-916b-2f0a2d870696")
 	)
 	(label "BUF_SRED"
 		(at 153.67 91.44 0)
@@ -9025,7 +8935,7 @@
 				)
 			)
 		)
-		(property "Value" "IDC10 (alt video in)"
+		(property "Value" "IDC10 (video in)"
 			(at 40.64 148.59 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9258,84 +9168,6 @@
 			(project "ttl2dvi_tht"
 				(path "/89762a65-c49c-4544-8c7b-d1a6d1244f2f"
 					(reference "#PWR032")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 46.99 118.11 90)
-		(mirror x)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board no)
-		(dnp no)
-		(uuid "44621188-d8f4-4a6e-96cb-feaa415135f6")
-		(property "Reference" "#PWR013"
-			(at 53.34 118.11 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 50.8 118.11 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 46.99 118.11 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 46.99 118.11 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 46.99 118.11 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(body_style 1)
-		(in_pos_files yes)
-		(pin "1"
-			(uuid "0f744b39-e2a5-44a2-bc01-c909f4765cb4")
-		)
-		(instances
-			(project "ttl2dvi_tht"
-				(path "/89762a65-c49c-4544-8c7b-d1a6d1244f2f"
-					(reference "#PWR013")
 					(unit 1)
 				)
 			)
@@ -10350,110 +10182,6 @@
 			(project "ttl2dvi_tht"
 				(path "/89762a65-c49c-4544-8c7b-d1a6d1244f2f"
 					(reference "C1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Connector:DE9_Pins_MountingHoles")
-		(at 39.37 107.95 0)
-		(mirror y)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "72c86cd2-a2be-42c0-97bd-320ae7704403")
-		(property "Reference" "J2"
-			(at 39.37 91.44 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "DE9 male (video in)"
-			(at 39.37 93.34 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Connector_Dsub:DSUB-9_Pins_Horizontal_P2.77x2.84mm_EdgePinOffset7.70mm_Housed_MountingHolesOffset9.12mm"
-			(at 39.37 107.95 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 39.37 107.95 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "9-pin D-SUB connector, pins (male), Mounting Hole"
-			(at 39.37 107.95 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(body_style 1)
-		(in_pos_files yes)
-		(pin "1"
-			(uuid "72daca4f-0630-4596-ae5c-8de181f3200c")
-		)
-		(pin "2"
-			(uuid "571b5565-9d51-4b44-b697-bb97ece237e9")
-		)
-		(pin "3"
-			(uuid "27523fca-fdae-4dbc-9574-c15e35fe5d02")
-		)
-		(pin "4"
-			(uuid "a855a2bd-1003-48fd-88a6-226b3c64865b")
-		)
-		(pin "5"
-			(uuid "fc91d3b6-e506-4d3c-8566-86d13742f79d")
-		)
-		(pin "6"
-			(uuid "b66390de-a7f4-4642-9d41-cd832124f4be")
-		)
-		(pin "7"
-			(uuid "8409f4ba-7bcc-47ec-b8b6-50b2267cc528")
-		)
-		(pin "8"
-			(uuid "996f1d36-a973-4e86-a018-0d2a95ba1728")
-		)
-		(pin "9"
-			(uuid "b176fc5c-7563-4112-85b2-7feeff2e059d")
-		)
-		(pin "SH"
-			(uuid "d0e7797e-2451-412f-a5d2-fd302311cdf8")
-		)
-		(instances
-			(project "ttl2dvi_tht"
-				(path "/89762a65-c49c-4544-8c7b-d1a6d1244f2f"
-					(reference "J2")
 					(unit 1)
 				)
 			)
