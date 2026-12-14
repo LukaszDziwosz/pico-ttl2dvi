@@ -6508,16 +6508,10 @@
 		(uuid "365ffcdc-e3bf-45f3-b994-c95969f6f85d")
 	)
 	(junction
-		(at 167.64 250.19)
+		(at 140.97 67.31)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "3bfdaf09-8690-4575-a08f-258519337fa7")
-	)
-	(junction
-		(at 167.64 264.16)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "939fba20-60fd-4c4e-a226-34832e94c782")
+		(uuid "8609c40e-6bd8-4131-be53-bbaa6ff624e9")
 	)
 	(no_connect
 		(at 332.74 81.28)
@@ -6597,16 +6591,6 @@
 	)
 	(wire
 		(pts
-			(xy 161.29 250.19) (xy 167.64 250.19)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1d1586e3-966a-4ca9-a927-4a19085400c1")
-	)
-	(wire
-		(pts
 			(xy 115.57 101.6) (xy 128.27 101.6)
 		)
 		(stroke
@@ -6617,13 +6601,13 @@
 	)
 	(wire
 		(pts
-			(xy 161.29 264.16) (xy 167.64 264.16)
+			(xy 134.62 67.31) (xy 140.97 67.31)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "a35d7d89-ee41-49c7-bb2b-19fb4ab1d916")
+		(uuid "55908f7b-ab2e-4538-b0dd-dfdfd090dce5")
 	)
 	(wire
 		(pts
@@ -6644,16 +6628,6 @@
 			(type default)
 		)
 		(uuid "a3e81128-552f-42aa-9a4d-b8cee49aefd3")
-	)
-	(wire
-		(pts
-			(xy 167.64 264.16) (xy 173.99 264.16)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c8270068-6bb4-407f-ba4f-bf5b20c1180c")
 	)
 	(wire
 		(pts
@@ -6697,13 +6671,13 @@
 	)
 	(wire
 		(pts
-			(xy 167.64 250.19) (xy 173.99 250.19)
+			(xy 127 67.31) (xy 127 69.85)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "ef9f4da8-2f79-4a9c-8071-b1dd68c0048c")
+		(uuid "e694e24b-eb19-415a-8020-40e26fade070")
 	)
 	(wire
 		(pts
@@ -7494,6 +7468,82 @@
 			(project "ttl2dvi_tht"
 				(path "/89762a65-c49c-4544-8c7b-d1a6d1244f2f"
 					(reference "#PWR035")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 127 69.85 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "1bd98f31-c25b-4c2f-8fb3-8c49514cc4b3")
+		(property "Reference" "#PWR002"
+			(at 127 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 127 73.66 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 127 69.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 127 69.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 127 69.85 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7fd57529-66cf-46cc-8805-a47afe5a7e91")
+		)
+		(instances
+			(project "ttl2dvi_tht"
+				(path "/89762a65-c49c-4544-8c7b-d1a6d1244f2f"
+					(reference "#PWR002")
 					(unit 1)
 				)
 			)
@@ -8590,82 +8640,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Mechanical:MountingHole_Pad")
-		(at 173.99 247.65 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "63b109fb-d8b9-4609-ab90-9d001072aa5e")
-		(property "Reference" "H2"
-			(at 173.99 242.57 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "M3"
-			(at 173.99 244.47 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_Pad_Via"
-			(at 173.99 247.65 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 173.99 247.65 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Mounting Hole with connection"
-			(at 173.99 247.65 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "26a532e9-23a3-4d9c-9ef5-013d4f998207")
-		)
-		(instances
-			(project "ttl2dvi_tht"
-				(path "/89762a65-c49c-4544-8c7b-d1a6d1244f2f"
-					(reference "H2")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Switch:SW_Push")
 		(at 354.33 162.56 0)
 		(unit 1)
@@ -9479,82 +9453,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Mechanical:MountingHole_Pad")
-		(at 173.99 261.62 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "9b4bd5ae-2073-4aac-8f48-a999f6566dfc")
-		(property "Reference" "H4"
-			(at 173.99 256.54 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "M3"
-			(at 173.99 258.44 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_Pad_Via"
-			(at 173.99 261.62 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 173.99 261.62 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Mounting Hole with connection"
-			(at 173.99 261.62 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "07e1d861-cd54-4599-829c-c913854de722")
-		)
-		(instances
-			(project "ttl2dvi_tht"
-				(path "/89762a65-c49c-4544-8c7b-d1a6d1244f2f"
-					(reference "H4")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:R")
 		(at 370.84 222.25 270)
 		(unit 1)
@@ -9789,84 +9687,6 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 167.64 264.16 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "accaa0c9-d84b-4eb0-9172-8286d8f3b2af")
-		(property "Reference" "#PWR019"
-			(at 167.64 270.51 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 167.64 269.24 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 167.64 264.16 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 167.64 264.16 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 167.64 264.16 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "3d0d922d-26ce-4186-b3c0-adbe6f47c151")
-		)
-		(instances
-			(project "ttl2dvi_tht"
-				(path "/89762a65-c49c-4544-8c7b-d1a6d1244f2f"
-					(reference "#PWR019")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
 		(at 128.27 104.14 270)
 		(unit 1)
 		(body_style 1)
@@ -9937,6 +9757,86 @@
 			(project "ttl2dvi_tht"
 				(path "/89762a65-c49c-4544-8c7b-d1a6d1244f2f"
 					(reference "#PWR017")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 130.81 67.31 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "b88bedca-74e5-49a3-850e-bbaec4d08b6e")
+		(property "Reference" "C2"
+			(at 128.27 66.675 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100nF"
+			(at 133.35 66.675 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
+			(at 130.81 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 130.81 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 130.81 67.31 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0155621d-64ef-4b02-ad14-e82c0258aca4")
+		)
+		(pin "2"
+			(uuid "347420f8-aa4c-4fa3-ad10-64024e0411da")
+		)
+		(instances
+			(project "ttl2dvi_tht"
+				(path "/89762a65-c49c-4544-8c7b-d1a6d1244f2f"
+					(reference "C2")
 					(unit 1)
 				)
 			)
@@ -10174,82 +10074,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Mechanical:MountingHole_Pad")
-		(at 161.29 247.65 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "e6290b7e-eb98-42d9-a292-8dcf8d9c861e")
-		(property "Reference" "H1"
-			(at 161.29 242.57 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "M3"
-			(at 161.29 244.47 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_Pad_Via"
-			(at 161.29 247.65 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 161.29 247.65 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Mounting Hole with connection"
-			(at 161.29 247.65 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "37743360-286c-41c8-b6ee-320c3a2257e8")
-		)
-		(instances
-			(project "ttl2dvi_tht"
-				(path "/89762a65-c49c-4544-8c7b-d1a6d1244f2f"
-					(reference "H1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
 		(at 345.44 73.66 90)
 		(unit 1)
@@ -10337,7 +10161,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "f40ba470-df67-45c3-bca0-ecb571db143e")
-		(property "Reference" "C4"
+		(property "Reference" "C3"
 			(at 364.49 229.87 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10399,85 +10223,7 @@
 		(instances
 			(project "ttl2dvi_tht"
 				(path "/89762a65-c49c-4544-8c7b-d1a6d1244f2f"
-					(reference "C4")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 167.64 250.19 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "f69ac189-110a-4d86-afe2-df87f3d57430")
-		(property "Reference" "#PWR018"
-			(at 167.64 256.54 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 167.64 255.27 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 167.64 250.19 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 167.64 250.19 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 167.64 250.19 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "05b860ac-00a2-4193-8050-ecb34ca8f504")
-		)
-		(instances
-			(project "ttl2dvi_tht"
-				(path "/89762a65-c49c-4544-8c7b-d1a6d1244f2f"
-					(reference "#PWR018")
+					(reference "C3")
 					(unit 1)
 				)
 			)
@@ -10555,82 +10301,6 @@
 			(project "ttl2dvi_tht"
 				(path "/89762a65-c49c-4544-8c7b-d1a6d1244f2f"
 					(reference "#PWR008")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Mechanical:MountingHole_Pad")
-		(at 161.29 261.62 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "ff7cae67-ec7f-4a85-a7ac-8c941c250b8d")
-		(property "Reference" "H3"
-			(at 161.29 256.54 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "M3"
-			(at 161.29 258.44 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_Pad_Via"
-			(at 161.29 261.62 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 161.29 261.62 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Mounting Hole with connection"
-			(at 161.29 261.62 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "350b2847-0ec3-4177-a836-4c4e1e43a630")
-		)
-		(instances
-			(project "ttl2dvi_tht"
-				(path "/89762a65-c49c-4544-8c7b-d1a6d1244f2f"
-					(reference "H3")
 					(unit 1)
 				)
 			)
