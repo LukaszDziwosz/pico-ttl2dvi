@@ -1,8 +1,10 @@
+#include <stdio.h>
 #include <string.h>
 #include "pico/stdlib.h"
 #include "capture.h"
 #include "video.h"
 #include "view.h"
+#include "rgbi4.h"
 #include "source.h"
 
 // Sample (VIDEO | INTENSITY<<1) -> grey index. 2 is INTENSITY without VIDEO,
@@ -13,8 +15,7 @@ static uint8_t level[4] = { 0, 2, 0, 3 };
 // MDA: a source byte is 4 pixels at 2 bits -> one 2bpp framebuffer byte.
 // CGA: a source byte is 2 pixels at 4 bits -> two RGB222 bytes.
 static uint8_t  blut[256];
-static uint16_t clut[256];
-static bool blut_ready, clut_ready;
+static bool blut_ready;
 
 static void build_blut(void)
 {
@@ -25,14 +26,6 @@ static void build_blut(void)
         blut[b] = (uint8_t)v;
     }
     blut_ready = true;
-}
-
-static void build_clut(void)
-{
-    const uint8_t *rgb = video_cga_rgb222();
-    for (uint b = 0; b < 256; b++)
-        clut[b] = (uint16_t)(rgb[b & 15] | rgb[b >> 4] << 8);
-    clut_ready = true;
 }
 
 void view_set_mda_levels(uint normal, uint bright)
@@ -82,28 +75,104 @@ static inline uint32_t __not_in_flash_func(resample_word)(const resample_t *r,
             const uint s = ((2u * (uint)k + 1u) * r->spp) >> 17;
             const uint32_t d = r->sft ? raw[s >> r->sft] : raw[s / r->spw];
             const uint off   = r->sft ? (s & (r->spw - 1u)) : (s % r->spw);
-            v = r->map[(d >> (r->shift + off * r->bits)) & r->mask];
+            const uint sample = (d >> (r->shift + off * r->bits)) & r->mask;
+            v = r->bpp == 4 ? sample : r->map[sample];
         }
         word |= v << (r->bpp * j);
     }
     return word;
 }
 
+#ifdef TTL_C128_PACKED
+// Classify a field by its own sync phase. A dropped grab must never change
+// the parity of later fields. Require four alternations to enter weave.
+static struct {
+    bool active;
+    int last;
+    uint transitions, repeats, heights[2], crop[2], valid;
+    uint phase[2], count[2], unknown;
+} fields = { .last = -1 };
+static bool enabled = true, swapped;
+static int half_offset;
+
+void view_field_reset(void)
+{
+    fields.active = false;
+    fields.transitions = fields.repeats = fields.valid = 0;
+    fields.last = -1;
+}
+
+void view_field_mode(bool on, bool swap, int offset)
+{
+    enabled = on;
+    swapped = swap;
+    half_offset = offset;
+    view_field_reset();
+}
+
+void view_field_status(void)
+{
+    printf("WEAVE mode=%s active=%u swap=%u offset=%d field=%d phase=%u/%u "
+           "height=%u/%u count=%u/%u unknown=%u crop=%u/%u\n",
+           enabled ? "auto" : "off", fields.active, swapped, half_offset,
+           fields.last, fields.phase[0], fields.phase[1], fields.heights[0],
+           fields.heights[1], fields.count[0], fields.count[1],
+           fields.unknown, fields.crop[0], fields.crop[1]);
+}
+
+static int field_row(uint height, uint target)
+{
+    uint line = capture_line_cycles(), delay = capture_field_phase();
+    if (!enabled || !line || height < target || delay > line + line / 8) {
+        if (enabled) ++fields.unknown;
+        view_field_reset();
+        return -1;
+    }
+    int f = delay > line / 4 && delay < 3 * line / 4;
+    // A PAL/NTSC timing change may keep alternating without losing sync.
+    if (fields.active && (height > fields.heights[f] + 3 || height + 3 < fields.heights[f]))
+        view_field_reset();
+    fields.phase[f] = delay;
+    ++fields.count[f];
+    fields.heights[f] = height;
+    if (fields.last == f) {
+        fields.transitions = 0;
+        if (++fields.repeats >= 2) view_field_reset();
+    } else if (fields.last >= 0) {
+        fields.repeats = 0;
+        if (!fields.active && ++fields.transitions >= 4) {
+            // Matrix 80x50 yields 308 and 310 rows. Lock each crop
+            // independently (34 and 35), ignoring later one-line jitter.
+            for (uint i = 0; i < 2; ++i)
+                fields.crop[i] = (fields.heights[i] - target) / 2;
+            fields.active = true;
+        }
+    }
+    fields.last = f;
+    return fields.active ? (f ^ swapped) : -1;
+}
+#endif
+
 void __not_in_flash_func(view_render)(void)
 {
     const uint src_w = capture_width();
     const uint src_h = capture_height();
-    if (!src_w || !src_h) return;
+    if (!src_w || !src_h) {
+#ifdef TTL_C128_PACKED
+        view_field_reset();
+#endif
+        return;
+    }
 
     const uint bits = source_active()->data_bits;       // 2 MDA, 4 RGBI, 6 EGA
     const bool mono = bits == 2;
-    if (mono && !blut_ready)       build_blut();
-    if (bits == 4 && !clut_ready)  build_clut();
+    if (mono && !blut_ready) build_blut();
 
     uint32_t  *fb       = video_fb();
     const uint fb_w     = video_fb_width();
     const uint fb_words = video_fb_words();
     const uint bpp      = video_fb_bpp();
+    const uint16_t *pairs = video_rgbi_pairs();
     const uint ppw      = 32u / bpp;                    // fb pixels per word
     const uint8_t *map  = mono ? level : bits == 4 ? video_cga_rgb222()
                                                    : video_ega_rgb222();
@@ -129,6 +198,19 @@ void __not_in_flash_func(view_render)(void)
         first_line = clampi(line_slack / 2 - g_vpos, 0, line_slack);
     else
         first_row  = clampi(row_slack / 2 + g_vpos * vs, 0, row_slack);
+
+    uint stride = 1, parity = 0;
+#ifdef TTL_C128_PACKED
+    if (bpp == 4 && vs == 2 && video_fb_rows() >= (uint)lines) {
+        int row = field_row(src_h, (uint)lines / 2);
+        if (row >= 0) {
+            stride = 2;
+            parity = (uint)row;
+            int shift = fields.last ? half_offset : 0;
+            first_line = clampi((int)fields.crop[fields.last] - g_vpos + shift, 0, line_slack);
+        }
+    } else view_field_reset();
+#endif
 
     // The byte paths take sample k as pixel k, so they need one sample per
     // pixel. At 2x only the resampling loop below applies.
@@ -169,7 +251,7 @@ void __not_in_flash_func(view_render)(void)
     };
 
     for (int i = 0; i < n; i++) {
-        uint32_t  *fb_line = &fb[(uint)i * fb_words];
+        uint32_t  *fb_line = &fb[((uint)i * stride + parity) * fb_words];
         const uint line    = (uint)(first_line + i);
         if (res2) {
             const uint32_t *raw = (const uint32_t *)capture_raw_line(line);
@@ -217,16 +299,16 @@ void __not_in_flash_func(view_render)(void)
         }
         if (fast) {
             const uint8_t *b = capture_raw_line(line) + (uint)(-h_border) / spb;
-            if (mono) {
+            if (bpp == 4) {
+                memcpy(fb_line, b, fb_words * sizeof *fb_line);
+            } else if (mono) {
                 for (uint w = 0; w < fb_words; w++, b += 4)
                     fb_line[w] = (uint32_t)blut[b[0]]
                                | (uint32_t)blut[b[1]] << 8
                                | (uint32_t)blut[b[2]] << 16
                                | (uint32_t)blut[b[3]] << 24;
             } else {
-                for (uint w = 0; w < fb_words; w++, b += 2)
-                    fb_line[w] = (uint32_t)clut[b[0]]
-                               | (uint32_t)clut[b[1]] << 16;
+                rgbi4_expand(fb_line, b, fb_w, pairs);
             }
             continue;
         }
@@ -237,5 +319,12 @@ void __not_in_flash_func(view_render)(void)
             fb_line[w] = resample_word(&rs, raw, w);
     }
 
+#ifdef TTL_C128_PACKED
+    if (stride == 2) {
+        fields.valid |= 1u << parity;
+        if (fields.valid == 3) video_set_vmap(0, 1, 2u * (uint)n);
+        return;
+    }
+#endif
     video_set_vmap((uint)first_row, (uint)vs, (uint)n);
 }

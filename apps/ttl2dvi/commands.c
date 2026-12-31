@@ -71,6 +71,9 @@ void cmd_status(int argc, char **argv) {
 
     uint lo, hi;
     capture_lines_range(&lo, &hi);
+#ifdef TTL_VIDEO_PROFILE
+    video_print_profile();
+#endif
     printf("  LINES: %u..%u\n", lo, hi);
 
     static const char *const state[] = { "none", "unstable", "stable" };
@@ -502,3 +505,36 @@ void app_bootsel(void) {
 
 void cmd_reboot(int argc, char **argv)  { (void)argc; (void)argv; app_reboot(); }
 void cmd_bootsel(int argc, char **argv) { (void)argc; (void)argv; app_bootsel(); }
+
+#ifdef TTL_C128_PACKED
+void cmd_weave(int argc, char **argv)
+{
+    if (video_fb_bpp() != 4) { puts("select C128 first"); return; }
+    if (argc == 2 && !strcmp(argv[1], "dump")) {
+        // Freeze core 0's writes while core 1 keeps scanning out the image.
+        static const char hex[] = "0123456789abcdef";
+        static char row[641];
+        capture_hold();
+        puts("@@RGBI");
+        for (uint y = 0; y < video_lines(); ++y) {
+            const uint8_t *p = (const uint8_t *)video_display_row(y);
+            for (uint x = 0; x < 640; ++x)
+                row[x] = hex[(p[x/2] >> (4*(x&1))) & 15];
+            puts(row);
+        }
+        puts("@@END");
+        return;
+    }
+    if (argc > 1) {
+        bool off = !strcmp(argv[1], "off"), swap = !strcmp(argv[1], "swap");
+        char *end = NULL;
+        long shift = argc > 2 ? strtol(argv[2], &end, 10) : 0;
+        if ((!off && !swap && strcmp(argv[1], "auto")) || argc > 3 ||
+            (end && *end) || shift < -4 || shift > 4) {
+            puts("weave [auto|swap|off] [half-field offset -4..4]"); return;
+        }
+        view_field_mode(!off, swap, (int)shift);
+    }
+    view_field_status();
+}
+#endif

@@ -3,7 +3,7 @@
 #include <string.h>
 #include "console.h"
 
-#define MAX_CMDS 32
+#define MAX_CMDS 34
 #define LINE_MAX CONSOLE_LINE_MAX
 #define MAX_ARGS 8
 #define PROMPT   "ttl2dvi> "

@@ -1,6 +1,7 @@
 #ifndef TTL2DVI_VIEW_H
 #define TTL2DVI_VIEW_H
 
+#include <stdbool.h>
 #include "pico/types.h"     // uint
 
 // Apply the active source's defaults. Call once, after video_init().
@@ -9,6 +10,11 @@ void view_init(void);
 // Composite the last captured frame into the DVI framebuffer. Call after a
 // successful capture_grab().
 void view_render(void);
+#ifdef TTL_C128_PACKED
+void view_field_reset(void);
+void view_field_mode(bool enabled, bool swap, int offset);
+void view_field_status(void);
+#endif
 
 // Grey level (0..3) for VIDEO alone and VIDEO+INTENSITY. Applies next frame.
 void view_set_mda_levels(uint normal, uint bright);

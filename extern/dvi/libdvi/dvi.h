@@ -51,6 +51,9 @@ struct dvi_inst {
 	// Remember how far behind the source is on TMDS scanlines, so we can output
 	// solid colour until they catch up (rather than dying spectacularly)
 	uint late_scanline_ctr;
+#ifdef TTL_VIDEO_PROFILE
+	volatile uint missed_lines; // monotonic, unlike the recoverable queue debt
+#endif
 
 	// Encoded scanlines:
 	queue_t q_tmds_valid;

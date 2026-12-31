@@ -3,6 +3,7 @@
 
 // --- diagnostics ---
 void cmd_version(int argc, char **argv);
+void cmd_weave(int argc, char **argv);
 void cmd_status(int argc, char **argv);
 void cmd_state(int argc, char **argv);
 

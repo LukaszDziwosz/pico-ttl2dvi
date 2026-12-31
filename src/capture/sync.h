@@ -14,4 +14,8 @@ uint32_t sync_vsync_period(void);
 // Full HSYNC measurement
 // Used by capture framing to place the sampling window at active video.
 uint32_t sync_hsync(uint32_t *pulse);
+#ifdef TTL_C128_PACKED
+// Clocks from the field's VSYNC falling edge to HSYNC high, UINT32_MAX if absent.
+uint32_t sync_field_phase(void);
+#endif
 #endif

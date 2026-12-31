@@ -73,4 +73,8 @@ typedef struct {
     float margin, spread;
 } capture_phase_t;
 bool capture_best_phase(const capture_measure_t *m, uint dot_hz, capture_phase_t *out);
+#ifdef TTL_C128_PACKED
+// Clocks from the field's VSYNC falling edge to HSYNC high, UINT32_MAX if absent.
+uint32_t capture_field_phase(void);
+#endif
 #endif

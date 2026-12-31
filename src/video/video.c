@@ -11,6 +11,12 @@
 #include "board.h"
 #include "source.h"
 #include "video.h"
+#include "rgbi4.h"
+#ifdef TTL_VIDEO_PROFILE
+#include <stdio.h>
+#include <stdatomic.h>
+#include "hardware/structs/systick.h"
+#endif
 
 // CEA-861 576p vertical timing exactly; horizontal blanking squeezed 144 -> 100
 // so the 25.6 MHz pixel clock still lands on 625 lines at ~50 Hz.
@@ -84,7 +90,7 @@ static const struct dvi_timing dvi_timing_640x480p_60hz_266 = {
 typedef struct {
     const char              *name;
     const struct dvi_timing *timing;
-    uint                     bpp;    // 2 = mono tmds_encode_2bpp, 8 = RGB222
+    uint                     bpp;    // 2 = mono, 4 = RGBI, 8 = RGB222
 } video_mode_t;
 
 // A mode's bit_clk_khz must equal its source's sysclk_khz.
@@ -98,7 +104,11 @@ static const video_mode_t cga_modes[] = {
 };
 
 static const video_mode_t c128_modes[] = {
+#ifdef TTL_C128_PACKED
+    { "640x480@60", &dvi_timing_640x480p_60hz_256, 4 },
+#else
     { "640x480@60", &dvi_timing_640x480p_60hz_256, 8 },
+#endif
 };
 
 static const video_mode_t ega_modes[] = {
@@ -135,7 +145,10 @@ static struct dvi_timing g_scaled;
 // 720 x 2bpp (MDA).
 #define FB_WORDS     56000u
 #define FB_W_MAX     720u
+_Static_assert(FB_WORDS >= 640u * 480u / 8u, "packed C128 frame must fit");
 static uint32_t framebuf[FB_WORDS];
+static uint16_t rgbi_pairs[256];
+const uint16_t *video_rgbi_pairs(void) { return rgbi_pairs; }
 static uint32_t zero_row[FB_W_MAX / 4];
 
 // Display line y shows stored row (y - first) / rep, or black outside the
@@ -259,7 +272,8 @@ static const uint32_t *__not_in_flash_func(osd_render)(uint r, const uint32_t *r
     const bool mono = g_bpp == 2;
     const uint w0 = mono ? g0 / 2u : 2u * g0;
     const uint w1 = mono ? (g1 + 1u) / 2u : 2u * g1;
-    memcpy(osd_line, row, g_fb_words * sizeof(uint32_t));
+    // Packed RGBI has already been expanded into this scratch line.
+    if (row != osd_line) memcpy(osd_line, row, g_fb_words * sizeof(uint32_t));
     if (r == 0 || r == OSD_H - 1u) {
         for (uint w = w0; w < w1; w++) osd_line[w] = 0;
         return osd_line;
@@ -360,7 +374,8 @@ void video_test_pattern_stripes(void)
             uint32_t word = 0;
             for (uint i = 0; i < ppw; i++) {
                 uint x = w * ppw + i;
-                uint v = g_bpp == 8 ? cga_rgb222[x / 40u & 15u] : (x / 80u & 3u);
+                uint v = g_bpp == 2 ? (x / 80u & 3u) : (x / 40u & 15u);
+                if (g_bpp == 8) v = cga_rgb222[v];
                 word |= v << (g_bpp * i);
             }
             line[w] = word;
@@ -390,30 +405,89 @@ static void __not_in_flash_func(core1_mono)(void)
     }
 }
 
+#ifdef TTL_VIDEO_PROFILE
+// SysTick is private to core 1. Count core clocks without generating interrupts.
+// Publish at frame boundaries only. Each metric is an independent 32-bit sample.
+static atomic_uint avg_cycles, avg_palette, peak_cycles, over_budget, frames;
+static uint line_budget;
+
+void video_print_profile(void)
+{
+    if (g_bpp == 2) return;
+    printf("  CORE1: bpp=%u rows=%u budget=%u avg=%u palette=%u peak=%u "
+           "over=%u missed=%u frames=%u\n",
+           g_bpp, g_fb_rows, line_budget, atomic_load(&avg_cycles),
+           atomic_load(&avg_palette), atomic_load(&peak_cycles),
+           atomic_load(&over_budget), dvi0.missed_lines, atomic_load(&frames));
+}
+
+static inline uint elapsed(uint start)
+{
+    return (start - systick_hw->cvr) & 0xffffffu;
+}
+#endif
+
 // Lanes 0/1/2 are blue/green/red.
 static void __not_in_flash_func(core1_rgb222)(void)
 {
     const uint wpc = dvi0.timing_derived.tmds_words_per_channel;
+#ifdef TTL_VIDEO_PROFILE
+    uint peak = 0, over = 0, count = 0;
+    systick_hw->rvr = 0xffffffu;
+    systick_hw->cvr = 0;
+    systick_hw->csr = M33_SYST_CSR_CLKSOURCE_BITS | M33_SYST_CSR_ENABLE_BITS;
+#endif
     while (true) {
+#ifdef TTL_VIDEO_PROFILE
+        uint total = 0, palette = 0;
+#endif
         const bool osd = osd_visible();
         for (uint y = 0; y < g_lines; y++) {
-            const uint32_t *pix = row_for(y);
-            if (osd && y - osd_y < OSD_H) pix = osd_render(y - osd_y, pix);
             uint32_t *tb;
             queue_remove_blocking_u32(&dvi0.q_tmds_free, &tb);
+#ifdef TTL_VIDEO_PROFILE
+            const uint start = systick_hw->cvr;
+#endif
+            const uint32_t *pix = row_for(y);
+#ifdef TTL_C128_PACKED
+            if (g_bpp == 4) {
+#ifdef TTL_VIDEO_PROFILE
+                const uint lookup = systick_hw->cvr;
+#endif
+                rgbi4_expand(osd_line, (const uint8_t *)pix, g_fb_w, rgbi_pairs);
+                pix = osd_line;
+#ifdef TTL_VIDEO_PROFILE
+                palette += elapsed(lookup);
+#endif
+            }
+#endif
+            if (osd && y - osd_y < OSD_H) pix = osd_render(y - osd_y, pix);
             tmds_encode_data_channel_8bpp_fullres(pix, tb,           g_fb_w, B_MSB, B_LSB);
             tmds_encode_data_channel_8bpp_fullres(pix, tb + wpc,     g_fb_w, G_MSB, G_LSB);
             tmds_encode_data_channel_8bpp_fullres(pix, tb + 2 * wpc, g_fb_w, R_MSB, R_LSB);
             queue_add_blocking_u32(&dvi0.q_tmds_valid, &tb);
+#ifdef TTL_VIDEO_PROFILE
+            const uint cycles = elapsed(start);
+            total += cycles;
+            if (cycles > peak) peak = cycles;
+            if (cycles > line_budget) ++over;
+#endif
         }
+#ifdef TTL_VIDEO_PROFILE
+        atomic_store(&avg_cycles, total / g_lines);
+        atomic_store(&avg_palette, palette / g_lines);
+        atomic_store(&peak_cycles, peak);
+        atomic_store(&over_budget, over);
+        atomic_store(&frames, ++count);
+#endif
     }
 }
 
-static void core1_main(void)
+static void __not_in_flash_func(core1_main)(void)
 {
     dvi_register_irqs_this_core(&dvi0, DMA_IRQ_0);
     dvi_start(&dvi0);      // starts in vblank; no prebuffered line needed
-    if (g_bpp == 8) core1_rgb222();
+    if (g_bpp != 2) core1_rgb222();
     else            core1_mono();
 }
 
@@ -449,6 +523,11 @@ void video_init(void)
     if (g_fb_rows > g_lines) g_fb_rows = g_lines;
 
     build_cga_rgb222();
+    rgbi4_build(rgbi_pairs, cga_rgb222);
+#ifdef TTL_VIDEO_PROFILE
+    // TMDS bit clock == sysclk, ten bits per pixel including blanking.
+    line_budget = 10u * (t->h_front_porch + t->h_sync_width + t->h_back_porch + g_fb_w);
+#endif
     build_ega_rgb222();
     osd_init();
 

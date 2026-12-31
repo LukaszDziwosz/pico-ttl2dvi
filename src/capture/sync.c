@@ -20,6 +20,20 @@ static void sm_setup(uint sm, uint pin)
     pio_sm_set_enabled(pio, sm, true);
 }
 
+#ifdef TTL_C128_PACKED
+static uint sm_phase;
+
+// Called after sync_hsync(), which has already waited at least one line.
+// Only the newest sample belongs to the field about to be armed.
+uint32_t sync_field_phase(void)
+{
+    uint32_t delay = UINT32_MAX;
+    while (!pio_sm_is_rx_fifo_empty(pio, sm_phase))
+        delay = 2u * pio_sm_get(pio, sm_phase);
+    return delay;
+}
+#endif
+
 void sync_init(void)
 {
     prog_off = pio_add_program(pio, &sync_period_program);
@@ -27,6 +41,15 @@ void sync_init(void)
     sm_v = pio_claim_unused_sm(pio, true);
     sm_setup(sm_h, PIN_HSYNC);
     sm_setup(sm_v, PIN_VSYNC);
+#ifdef TTL_C128_PACKED
+    uint offset = pio_add_program(pio, &field_phase_program);
+    sm_phase = pio_claim_unused_sm(pio, true);
+    pio_sm_config c = field_phase_program_get_default_config(offset);
+    sm_config_set_in_pins(&c, PIN_VSYNC);
+    sm_config_set_jmp_pin(&c, PIN_HSYNC);
+    pio_sm_init(pio, sm_phase, offset, &c);
+    pio_sm_set_enabled(pio, sm_phase, true);
+#endif
 }
 
 // Only for a failed measure (stuck at `wait` with no edges).

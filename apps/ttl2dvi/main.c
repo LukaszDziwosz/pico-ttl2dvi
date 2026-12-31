@@ -131,11 +131,18 @@ int main(void) {
     console_register("fastcap", cmd_fastcap, "high-rate capture for tools/autotune.py: fastcap [skip lines]");
     console_register("dvi_test", cmd_test, "run dvi test pattern");
 
+#ifdef TTL_C128_PACKED
+    console_register("weave", cmd_weave, "C128 field diagnostics: weave [auto|off|swap|dump]");
+#endif
+
     uint64_t lost_us = 0;           // when grabs started failing
     bool blanked = false;
     while (true) {
         if (!capture_grab()) {
             signal_lost();
+#ifdef TTL_C128_PACKED
+            view_field_reset();
+#endif
             osd_lost();
             const uint64_t now = time_us_64();
             if (!lost_us) lost_us = now;
@@ -157,6 +164,9 @@ int main(void) {
                 settings_timing_poll(line, capture_pulse());
                 view_render();
             }
+#ifdef TTL_C128_PACKED
+            else view_field_reset();
+#endif
 
             // EGA follows the card between its two scan-rate families live:
             // same sysclk and raster, so only core0 changes.

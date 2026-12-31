@@ -35,6 +35,9 @@ void dvi_init(struct dvi_inst *inst, uint spinlock_tmds_queue, uint spinlock_col
 		inst->dma_cfg[i].dreq = pio_get_dreq(inst->ser_cfg.pio, inst->ser_cfg.sm_tmds[i], true);
 	}
 	inst->late_scanline_ctr = 0;
+#ifdef TTL_VIDEO_PROFILE
+	inst->missed_lines = 0;
+#endif
 	inst->tmds_buf_release[0] = NULL;
 	inst->tmds_buf_release[1] = NULL;
 	queue_init_with_spinlock(&inst->q_tmds_valid,   sizeof(void*),  8, spinlock_tmds_queue);
@@ -272,6 +275,9 @@ static void __dvi_func(dvi_dma_irq_handler)(struct dvi_inst *inst) {
 				else
 				{
 					// No valid scanline was ready (generates solid red scanline)
+#ifdef TTL_VIDEO_PROFILE
+					++inst->missed_lines;
+#endif
 					tmdsbuf = NULL;
 					if (inst->timing_state.v_ctr % DVI_VERTICAL_REPEAT == DVI_VERTICAL_REPEAT - 1)
 						++inst->late_scanline_ctr;

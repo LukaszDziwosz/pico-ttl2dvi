@@ -284,6 +284,11 @@ static bool fit_sampling(void)
     return true;
 }
 
+#ifdef TTL_C128_PACKED
+static uint32_t armed_phase, captured_phase;
+uint32_t capture_field_phase(void) { return captured_phase; }
+#endif
+
 static void arm(void)
 {
     pio_sm_set_enabled(pio, sm, false);
@@ -292,6 +297,9 @@ static void arm(void)
     pio_sm_clkdiv_restart(pio, sm);
     pio_sm_exec(pio, sm, pio_encode_jmp(prog_off));
 
+#ifdef TTL_C128_PACKED
+    armed_phase = sync_field_phase();
+#endif
     dma_channel_set_write_addr(dma_chan, rawbuf, false);
     dma_channel_set_trans_count(dma_chan, RAW_WORDS, false);
     dma_channel_start(dma_chan);
@@ -325,6 +333,9 @@ bool capture_grab(void)
     // Same order as the re-arm below (edge, measure, arm), so a frame started
     // here begins on the same line as one started there.
     if (!g_armed) {
+#ifdef TTL_C128_PACKED
+        (void)sync_field_phase(); // discard old results after a long USB command
+#endif
         if (!wait_vsync(true) || !wait_vsync(false)) return false;
         if (!fit_sampling()) return false;
         arm();
@@ -339,6 +350,9 @@ bool capture_grab(void)
                         - (uintptr_t)rawbuf) / 4;
     if (!ok) return false;
 
+#ifdef TTL_C128_PACKED
+    captured_phase = armed_phase;
+#endif
     g_lines = written / g_words_per_line;
     uint max_lines = RAW_WORDS / g_words_per_line;
     if (g_lines > max_lines) g_lines = max_lines;

@@ -33,3 +33,18 @@ gap_done:
     mov isr, x
     push block              ; push report 2 (gap count)
 .wrap
+
+; Delay from VSYNC falling to HSYNC high. One result per field, in pairs
+; of system clocks. No blocking on the host while the video input is idle.
+.program field_phase
+.wrap_target
+    wait 1 pin 0
+    wait 0 pin 0
+    mov x, ~null
+count:
+    jmp pin ready
+    jmp x-- count
+ready:
+    mov isr, ~x
+    push noblock
+.wrap

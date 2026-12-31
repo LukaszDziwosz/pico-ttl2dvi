@@ -78,6 +78,7 @@ static FRESULT write_bmp(const char *path)
 {
     static uint8_t row[720 * 3];
     const uint w = video_fb_width(), h = video_lines(), bpp = video_fb_bpp();
+    const uint8_t *palette = video_cga_rgb222();
     const uint32_t bytes = w * 3u * h;          // w is a multiple of 4: no row padding
     if (w * 3u > sizeof row) return FR_INVALID_PARAMETER;
 
@@ -100,8 +101,8 @@ static FRESULT write_bmp(const char *path)
         const uint8_t *s = (const uint8_t *)video_display_row(y);
         for (uint x = 0; x < w; x++) {
             uint r, g, b;
-            if (bpp == 8) {
-                const uint v = s[x];
+            if (bpp == 8 || bpp == 4) {
+                const uint v = bpp == 8 ? s[x] : palette[s[x / 2] >> (4 * (x & 1)) & 15u];
                 r = (v >> 4 & 3u) * 85u; g = (v >> 2 & 3u) * 85u; b = (v & 3u) * 85u;
             } else {                            // 2bpp grey level, LSB = leftmost
                 r = g = b = (s[x / 4u] >> (x % 4u * 2u) & 3u) * 85u;

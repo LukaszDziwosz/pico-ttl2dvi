@@ -48,3 +48,12 @@ target_link_libraries(ttl2dvi_core PUBLIC
     hardware_flash
     hardware_spi
 )
+
+option(TTL_C128_PACKED "Store C128 RGBI indices at 4 bits per pixel" OFF)
+option(TTL_VIDEO_PROFILE "Measure core 1 RGB scanline cycles and DVI underruns" OFF)
+if(TTL_C128_PACKED)
+    target_compile_definitions(ttl2dvi_core PUBLIC TTL_C128_PACKED=1)
+endif()
+if(TTL_VIDEO_PROFILE)
+    target_compile_definitions(ttl2dvi_core PUBLIC TTL_VIDEO_PROFILE=1)
+endif()
