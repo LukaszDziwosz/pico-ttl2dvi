@@ -36,6 +36,27 @@ static const struct dvi_timing dvi_timing_720x576p_50hz = {
     .bit_clk_khz     = 256000
 };
 
+#ifdef TTL_C128_PACKED
+// Same 820 x 625 total as the 720-wide mode. Keep 640 active pixels
+// so the C128 image fills the line at the existing encoder workload.
+// 25.6 MHz / 820 / 625 = 49.95 Hz.
+static const struct dvi_timing dvi_timing_640x576p_50hz_256 = {
+    .h_sync_polarity = false,
+    .h_front_porch   = 16,
+    .h_sync_width    = 96,
+    .h_back_porch    = 68,
+    .h_active_pixels = 640,
+
+    .v_sync_polarity = false,
+    .v_front_porch   = 5,
+    .v_sync_width    = 5,
+    .v_back_porch    = 39,
+    .v_active_lines  = 576,
+
+    .bit_clk_khz     = 256000
+};
+#endif
+
 // VESA 640x480 vertical; htotal 820 instead of 800 so 25.8 MHz lands on ~60 Hz.
 static const struct dvi_timing dvi_timing_640x480p_60hz_258 = {
     .h_sync_polarity = false,
@@ -106,6 +127,7 @@ static const video_mode_t cga_modes[] = {
 static const video_mode_t c128_modes[] = {
 #ifdef TTL_C128_PACKED
     { "640x480@60", &dvi_timing_640x480p_60hz_256, 4 },
+    { "640x576@50", &dvi_timing_640x576p_50hz_256, 4 },
 #else
     { "640x480@60", &dvi_timing_640x480p_60hz_256, 8 },
 #endif
@@ -145,7 +167,7 @@ static struct dvi_timing g_scaled;
 // 720 x 2bpp (MDA).
 #define FB_WORDS     56000u
 #define FB_W_MAX     720u
-_Static_assert(FB_WORDS >= 640u * 480u / 8u, "packed C128 frame must fit");
+_Static_assert(FB_WORDS >= 640u * 576u / 8u, "packed C128 frame must fit");
 static uint32_t framebuf[FB_WORDS];
 static uint16_t rgbi_pairs[256];
 const uint16_t *video_rgbi_pairs(void) { return rgbi_pairs; }

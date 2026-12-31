@@ -179,5 +179,50 @@ fields. A host reconstruction from rows 19–306 and 20–307 contained all
 framebuffer byte for byte. The DMA miss counter remained zero.
 
 This verifies input capture only. A 640 × 576 packed framebuffer needs
-184,320 bytes and fits the existing allocation. A full-height output
-mode still needs implementation and monitor testing.
+184,320 bytes and fits the existing allocation.
+
+A selectable `640x576@50` mode (`mode 1`, 25.6 MHz pixel clock, 820 × 625
+total, 31.22 kHz / 49.95 Hz) was added alongside the default `640x480@60`
+(`mode 0`). On the Mini, Core 1 ran 35,888 frames (~12 minutes) at 576 rows
+with 6,176 average cycles/line, a peak of 7,324 out of 8,200, zero
+over-budget lines and zero DMA misses (`crop=11/12`). The EIZO FlexScan
+L885 briefly displayed the image and then reported a signal error at 49.9 Hz
+because its DVI digital input only accepts 59–61 Hz (49–86 Hz is analog VGA
+only). `640x480@60` remains the default mode (`mode 0`), while `640x576@50`
+stays available as `mode 1` for 50 Hz-capable HDMI/DVI displays.
+
+## Additional VDC Maniac scenes (480p output)
+
+- **640 × 576 IFLI (second image)**: Locked at 15.63 kHz / 49.5 Hz with
+  automatic weaving (`crop=35/36`). `bp 172` removed an 8-pixel black bar on
+  the right, giving full `x=0..639` and `y=0..479` across all 16 RGBI codes.
+- **480 × 252 FLI (non-interlaced)**: Locked at 15.75 kHz / 53.38 Hz with
+  weaving disengaged (`active=0`). Raw captures were 292 lines (active rows
+  25–276, 252 lines), with occasional VSYNC-to-VSYNC spikes (`281..313`
+  lines). Because the progressive path re-centres each grab via
+  `(src_h - 240) / 2`, those spikes caused visible vertical bouncing.
+- **640 × 400 FLI (non-interlaced)**: Locked at 15.63 kHz / 50.07 Hz, 309
+  lines, `weave active=0`, clean output.
+- **720 × 700 mono (interlaced)**: Locked at 15.63 kHz / 41.72 Hz with
+  automatic weaving (`phase=0/8182`, `height=371/372`, `crop=65/66`), no
+  flicker.
+- **800 × 600 mono (interlaced)**: Locked at 15.63 kHz / 48.00 Hz with
+  automatic weaving (`phase=0/8182`, `height=322/323`, `crop=41/41`), clean
+  output.
+- **Plasma and remaining effects**: Confirmed clean.
+
+## Busted Boulders (640 × 480 interlaced)
+
+Busted Boulders (CLASS 2026 Alpha) locked at 15.75 kHz and 59.53–59.98 Hz
+with automatic weaving (`phase=0/8054`, `height=259/262`, `crop=9/11`).
+Visual inspection and framebuffer dumps confirmed sharp interlaced text,
+walls, bricks, and paddle with correct field order and no split strokes.
+Temporary `bp 168` and `vpos -8` centred the playfield with both walls, top
+HUD, and bottom paddle inside 640 × 480; probing `bp 168` also confirmed
+that the leftmost ~6–8 px cutoff on the left wall and first life paddle is
+present in the C128 VDC's own RGBI output (columns `0..11` read as `0`
+before the active edge).
+
+Across 121,288 cumulative frames through all VDC Maniac scenes and Busted
+Boulders, Core 1 reported 6,177 average cycles/line, a peak of 7,339 out of
+8,120, zero over-budget lines, and zero DMA misses.
