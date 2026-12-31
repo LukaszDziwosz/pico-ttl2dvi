@@ -180,7 +180,22 @@ static void group_setup(const knobs_t *base, const settings_timing_t *tim, int s
     s_grp[g].base = *base;
     s_grp[g].slot = (int8_t)slot;
     if (tim) memcpy(s_grp[g].tim, tim, sizeof s_grp[g].tim);
-    else     memset(s_grp[g].tim, 0, sizeof s_grp[g].tim);
+    else {
+        memset(s_grp[g].tim, 0, sizeof s_grp[g].tim);
+#ifdef TTL_C128_PACKED
+        if (source_active()->type == SRC_ID_C128 && source_active()->sysclk_khz == 256000) {
+            // PAL (15.63 kHz) and NTSC (15.75 kHz) VDC default framing.
+            s_grp[g].tim[0] = (settings_timing_t){
+                .line = 16380, .pulse = 1280, .bp = 188,
+                .phase = (uint8_t)base->phase, .hpos = 0, .vpos = 0,
+            };
+            s_grp[g].tim[1] = (settings_timing_t){
+                .line = 16252, .pulse = 1280, .bp = 180,
+                .phase = (uint8_t)base->phase, .hpos = 0, .vpos = -6,
+            };
+        }
+#endif
+    }
     s_grp[g].card = source_active()->id;
     s_grp[g].left = false;
     s_live = false;
