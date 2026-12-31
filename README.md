@@ -433,6 +433,14 @@ docker exec -it pico-sdk sh -c \
 `TTL_BOARD` selects the hardware profile (`pizero` | `pico2_dvi`) and is the
 single source of truth for the board. The output is `build/apps/ttl2dvi/ttl2dvi.uf2`.
 
+Optional C128 interlace support (`-DTTL_C128_PACKED=ON`) stores C128 RGBI
+pixels packed at 4 bpp, enabling automatic interlaced field weaving (e.g.
+80×50 text, 640×480 IFLI/Busted Boulders, 720×700 and 800×600 mono),
+pre-seeded PAL (`15.63 kHz`) and NTSC (`15.75 kHz`) framing defaults,
+OSD **Picture → Weave** / **Weave offset** controls, and an optional
+`640x576@50` output mode (`mode 1`, alongside the default `640x480@60`).
+See [docs/c128-framebuffer.md](docs/c128-framebuffer.md) for details.
+
 
 Then just upload the .uf2 file to rp2350 (in BOOTSEL mode). For example:
 ```sh

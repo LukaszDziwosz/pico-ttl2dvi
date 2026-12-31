@@ -51,11 +51,36 @@ static int  get_bright(void)    { return (int)view_get_mda_bright(); }
 static void set_normal(int v)   { view_set_mda_levels((uint)clamp3(v), view_get_mda_bright()); }
 static void set_bright(int v)   { view_set_mda_levels(view_get_mda_normal(), (uint)clamp3(v)); }
 
+#ifdef TTL_C128_PACKED
+static bool is_c128_packed(void)   { return video_fb_bpp() == 4; }
+static int  get_weave(void)        { return view_field_get_mode(); }
+static void set_weave(int v)
+{
+    int m = v < 0 ? 0 : (v > 2 ? 2 : v);
+    view_field_mode(m != 0, m == 2, view_field_get_offset());
+}
+static void fmt_weave(char *s, size_t n, int v)
+{
+    static const char *const names[] = { "off", "auto", "swap" };
+    snprintf(s, n, "%s", names[v < 0 ? 0 : (v > 2 ? 2 : v)]);
+}
+static int  get_weave_offset(void) { return view_field_get_offset(); }
+static void set_weave_offset(int v)
+{
+    int m = view_field_get_mode();
+    view_field_mode(m != 0, m == 2, v < -4 ? -4 : (v > 4 ? 4 : v));
+}
+#endif
+
 static const item_t picture[] = {
     { "H position", ITEM_KNOB, .get = view_get_hpos, .set = view_set_hpos },
     { "V position", ITEM_KNOB, .get = view_get_vpos, .set = view_set_vpos },
     { "V scale",    ITEM_KNOB, .get = get_vscale,    .set = view_set_vscale },
     { "Scanlines",  ITEM_TOGGLE, .shown = has_repeat, .get = get_scanlines, .set = set_scanlines },
+#ifdef TTL_C128_PACKED
+    { "Weave",        ITEM_KNOB, .shown = is_c128_packed, .get = get_weave,        .set = set_weave,        .fmt = fmt_weave },
+    { "Weave offset", ITEM_KNOB, .shown = is_c128_packed, .get = get_weave_offset, .set = set_weave_offset },
+#endif
     { "MDA normal", ITEM_KNOB, .shown = is_mda, .get = get_normal, .set = set_normal },
     { "MDA bright", ITEM_KNOB, .shown = is_mda, .get = get_bright, .set = set_bright },
 };

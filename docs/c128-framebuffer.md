@@ -34,8 +34,12 @@ separately starts them at 34 and 35. The Mini reproduced these offsets
 automatically after reboot. The monitor showed stable, correctly formed
 characters with this alignment.
 
-USB console controls are temporary. Keep the default `weave auto` unless
-checking an unfamiliar timing.
+OSD and USB console controls allow overriding automatic weaving when
+checking an unfamiliar timing. In the on-screen menu under **Picture**,
+**Weave** selects `off` / `auto` / `swap` and **Weave offset** adjusts the
+half-line field from −4 to 4. Default C128 per-timing framing is pre-seeded
+for PAL (`15.63 kHz`: `bp 188, vpos 0`) and NTSC (`15.75 kHz`: `bp 180,
+vpos -6`), and can be overridden or saved in a profile slot.
 
 | Command | Effect |
 |---|---|

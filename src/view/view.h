@@ -13,6 +13,8 @@ void view_render(void);
 #ifdef TTL_C128_PACKED
 void view_field_reset(void);
 void view_field_mode(bool enabled, bool swap, int offset);
+int  view_field_get_mode(void);     // 0 = off, 1 = auto, 2 = swap
+int  view_field_get_offset(void);   // -4..4
 void view_field_status(void);
 #endif
 

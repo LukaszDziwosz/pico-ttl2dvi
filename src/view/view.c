@@ -106,9 +106,12 @@ void view_field_mode(bool on, bool swap, int offset)
 {
     enabled = on;
     swapped = swap;
-    half_offset = offset;
+    half_offset = clampi(offset, -4, 4);
     view_field_reset();
 }
+
+int view_field_get_mode(void)   { return !enabled ? 0 : (swapped ? 2 : 1); }
+int view_field_get_offset(void) { return half_offset; }
 
 void view_field_status(void)
 {
